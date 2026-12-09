@@ -1,20 +1,28 @@
+# Patterns in .dockerignore match from the build-context root only, so each one
+# is written with **/ to also match in subdirectories (COPY . . copies the whole repo).
 .git
 .github
-.DS_Store
-__pycache__/
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-.venv/
-venv/
-.env
-.env.*
-!.env.example
-dist/
-build/
-.claude/
-.codex/
-.mcp.json
-CLAUDE.local.md
-graphify-out/
-repoguard-results/
+**/.DS_Store
+**/__pycache__/
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/.venv/
+**/venv/
+**/dist/
+**/build/
+
+# Secrets: env files and private keys anywhere in the tree
+**/.env
+**/.env.*
+!**/.env.example
+**/*.pem
+**/*.key
+
+# Local agent and tool files
+**/.claude/
+**/.codex/
+**/.mcp.json
+**/CLAUDE.local.md
+**/graphify-out/
+**/repoguard-results/
