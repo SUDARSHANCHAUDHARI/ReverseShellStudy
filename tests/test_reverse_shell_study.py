@@ -1,8 +1,9 @@
+from datetime import datetime
 from pathlib import Path
 import unittest
 
 from analysis.connection_analyzer import analyze_connections
-from analysis.pcap_reader import load_capture_metadata, summarize_capture
+from analysis.pcap_reader import ConnectionRecord, load_capture_metadata, summarize_capture
 from analysis.suspicious_outbound import build_report, build_summary_json, build_timeline_report
 
 
@@ -45,6 +46,19 @@ class ReverseShellStudyTests(unittest.TestCase):
         self.assertIn("destination_risk", summary)
         self.assertIn("Reverse Shell Study Timeline", timeline)
         self.assertIn("198.51.100.44:4444", timeline)
+
+    def test_reports_escape_capture_supplied_text(self) -> None:
+        hostile = "bash` <img src=x onerror=alert(1)>\n# injected | [x](y)"
+        records = [
+            ConnectionRecord(datetime(2026, 1, 1), "10.0.0.1", "1.2.3.4", 4444, "TCP", 10, "outbound", hostile)
+        ]
+        findings = analyze_connections(records)
+        for output in (build_report(records, findings), build_timeline_report(findings)):
+            self.assertNotIn(" <img", output)
+            self.assertNotIn("\n# injected", output)
+            self.assertNotIn("bash`", output)
+            self.assertIn("\\<img", output)
+            self.assertIn("\\| \\[x\\](y)", output)
 
 
 if __name__ == "__main__":
