@@ -11,6 +11,15 @@ from analysis.connection_analyzer import ConnectionFinding, analyze_connections,
 from analysis.pcap_reader import ConnectionRecord, load_capture_metadata, summarize_capture
 
 
+_MD_SPECIAL = set("\\`*_[]<>&|#")
+
+
+def md(value: object) -> str:
+    """Escape capture-supplied text so it cannot inject Markdown or HTML into reports."""
+    text = " ".join(str(value).splitlines())
+    return "".join(f"\\{char}" if char in _MD_SPECIAL else char for char in text)
+
+
 def build_report(records: list[ConnectionRecord], findings: list[ConnectionFinding]) -> str:
     summary = summarize_capture(records)
     destination_risk = build_destination_risk(findings)
@@ -31,7 +40,7 @@ def build_report(records: list[ConnectionRecord], findings: list[ConnectionFindi
     if findings:
         for index, finding in enumerate(findings, start=1):
             lines.append(
-                f"{index}. `{finding.source_ip}` -> `{finding.destination_ip}:{finding.destination_port}` via `{finding.process}` ({finding.risk}, score {finding.score})"
+                f"{index}. {md(finding.source_ip)} -> {md(finding.destination_ip)}:{finding.destination_port} via {md(finding.process)} ({finding.risk}, score {finding.score})"
             )
     else:
         lines.append("No reverse-shell-like outbound behavior was detected.")
@@ -45,7 +54,7 @@ def build_report(records: list[ConnectionRecord], findings: list[ConnectionFindi
     if destination_risk:
         for row in destination_risk:
             lines.append(
-                f"- `{row['destination_ip']}`: {row['highest_risk']} risk, score {row['highest_score']}, ports {row['ports']}, processes {row['processes']}"
+                f"- {md(row['destination_ip'])}: {row['highest_risk']} risk, score {row['highest_score']}, ports {row['ports']}, processes {', '.join(md(p) for p in row['processes'])}"
             )
     else:
         lines.append("No suspicious destinations were identified.")
@@ -61,15 +70,15 @@ def build_report(records: list[ConnectionRecord], findings: list[ConnectionFindi
     for finding in findings:
         lines.extend(
             [
-                f"### {finding.destination_ip}:{finding.destination_port}",
+                f"### {md(finding.destination_ip)}:{finding.destination_port}",
                 "",
                 f"- Timestamp: {finding.timestamp}",
-                f"- Source: {finding.source_ip}",
+                f"- Source: {md(finding.source_ip)}",
                 f"- Risk: {finding.risk}",
                 f"- Score: {finding.score}",
-                f"- Protocol: {finding.protocol}",
-                f"- Process: {finding.process}",
-                f"- Why suspicious: {finding.reason}",
+                f"- Protocol: {md(finding.protocol)}",
+                f"- Process: {md(finding.process)}",
+                f"- Why suspicious: {md(finding.reason)}",
                 f"- Recommended action: {finding.recommended_action}",
                 "",
             ]
@@ -102,9 +111,9 @@ def build_timeline_report(findings: list[ConnectionFinding]) -> str:
             [
                 f"## {finding.timestamp}",
                 "",
-                f"- Source: `{finding.source_ip}`",
-                f"- Destination: `{finding.destination_ip}:{finding.destination_port}`",
-                f"- Process: `{finding.process}`",
+                f"- Source: {md(finding.source_ip)}",
+                f"- Destination: {md(finding.destination_ip)}:{finding.destination_port}",
+                f"- Process: {md(finding.process)}",
                 f"- Risk: {finding.risk}",
                 f"- Action: {finding.recommended_action}",
                 "",
