@@ -131,6 +131,9 @@ def main() -> None:
     parser.add_argument("--summary-out", type=Path, default=Path("reports/summary.json"))
     parser.add_argument("--timeline-out", type=Path, default=Path("reports/timeline.md"))
     args = parser.parse_args()
+    for path in [args.capture]:
+        if path.is_dir() or not path.exists():
+            parser.error(f"input file not found: {path}")
 
     records = load_capture_metadata(args.capture)
     findings = analyze_connections(records)
