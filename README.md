@@ -77,7 +77,6 @@ Generated outputs in `reports/`:
 - `summary.json` — counts and severity breakdown
 - `report.md` — Markdown analysis report
 - `timeline.md` — chronological timeline of suspect connections
-- `triage.md` — analyst triage checklist
 
 ## Project Structure
 

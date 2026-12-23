@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "reverseshellstudy"
-version = "1.0.0"
+version = "1.0.4"
 description = "Safe lab metadata analyzer for suspicious outbound reverse-shell-like network behavior"
 readme = "README.md"
 license = { file = "LICENSE" }
